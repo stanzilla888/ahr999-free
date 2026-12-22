@@ -62,7 +62,7 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git pull --rebase --autostash origin "$GITHUB_REF_NAME"
-          git add sites/ahr999/public/ahr999-data.json
+          git add public/ahr999-data.json
           if git diff --staged --quiet; then
             echo "No changes to commit"
             echo "pushed=false" >> "$GITHUB_OUTPUT"

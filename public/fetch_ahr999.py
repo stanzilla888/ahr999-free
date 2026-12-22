@@ -273,7 +273,8 @@ def sanity_check(data, previous):
         raise RuntimeError(f"ahr999 数值异常: {ahr}")
     if not isinstance(price, (int, float)) or price < 100:
         raise RuntimeError(f"price_usd 数值异常: {price}")
-    if previous:
+    prev_age = time.time() - float(previous.get("updated_at_unix") or 0) if previous else None
+    if previous and prev_age is not None and prev_age <= 7 * 86400:
         prev_ahr = previous.get("ahr999")
         prev_price = previous.get("price_usd")
         if isinstance(prev_ahr, (int, float)) and prev_ahr > 0:
@@ -305,13 +306,7 @@ def main():
 
     data = None
     source = None
-    try:
-        data, source = from_upstream()
-        log("上游 API 正常，直接采用")
-    except Exception as exc:  # noqa: BLE001
-        log(f"上游 API 不可用 —— {exc}")
-        errors.append(f"upstream: {exc}")
-
+    # 2026-12-22 起不再试 9992100.xyz 上游（持续 500），直接用公开日线复算。
     if data is None:
         try:
             data, source = from_public_data()
